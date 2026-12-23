@@ -51,13 +51,15 @@
   }
 
   // Best effort: no extension API reports the browser name. Brave deliberately
-  // looks like Chrome, so it needs its own check. Falls back to "chrome".
+  // looks like Chrome, so it needs its own check. Firefox has a plain UA token.
+  // Falls back to "chrome".
   function detectBrowser() {
     var ua = navigator.userAgent || '';
     var brands = (navigator.userAgentData && navigator.userAgentData.brands || [])
       .map(function (b) { return b.brand; }).join(' ');
     var id = ua + ' ' + brands;
     var done = function (name) { return Promise.resolve(name); };
+    if (/\bFirefox\//.test(ua)) { return done('firefox'); }
     if (/\bEdg\/|Microsoft Edge/.test(id)) { return done('edge'); }
     if (/\bOPR\/|Opera/.test(id)) { return done('opera'); }
     if (/Vivaldi/.test(id)) { return done('vivaldi'); }

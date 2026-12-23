@@ -27,6 +27,22 @@ Read the source before loading it. It is about 200 lines in total (original vers
 The extension is per profile. Repeat in each profile you want to export.
 For Edge use `edge://extensions` and the same steps.
 
+### Firefox (temporary add-on, untested)
+
+Firefox needs a file named `manifest.json` with a gecko ID, so it uses
+`manifest.firefox.json` instead of the Chrome `manifest.json`. There is no
+build script; do it by hand:
+
+ 1. Make a new empty folder outside this checkout.
+ 2. Copy `popup.html` and `popup.js` into it.
+ 3. Copy `manifest.firefox.json` into it and rename the copy to `manifest.json`.
+ 4. Open `about:debugging#/runtime/this-firefox`, click Load Temporary Add-on,
+    and pick that folder's `manifest.json`. It is removed when Firefox closes.
+
+Needs Firefox 109 or later (Manifest V3). Manifest V2 is not supported. A
+permanent install needs the add-on signed by Mozilla, which is not set up.
+Keep the `version` in both manifests the same.
+
 ## Use
 
  1. Click the toolbar icon (it may be under the puzzle-piece menu). A small popup opens.
@@ -37,7 +53,7 @@ For Edge use `edge://extensions` and the same steps.
       * "All tabs (flat)" - every tab from every window in one list, no window folders.
  3. Files are named `YYYYMMDD-HHMMSS-<browser>-<scope>.html`, for example
     `20261222-181500-edge-tabs-by-window.html`. The browser name is a best-effort
-    guess (chrome, edge, brave, opera, vivaldi) and falls back to `chrome`.
+    guess (chrome, edge, brave, opera, vivaldi, firefox) and falls back to `chrome`.
  4. Optional: tick "Include internal pages" to keep `chrome://`, `about:` and
     extension URLs. They are left out by default because browsers often drop
     them on import. The box resets to off each time the popup opens.

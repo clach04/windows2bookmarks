@@ -10,10 +10,16 @@ Not planned for the popup rework. Captured so they are not lost.
 
 ## Browsers
 
-  * Firefox support. Needs `browser_specific_settings.gecko.id` in the
-    manifest, no `background.service_worker` (the popup design already
-    removes the need for one), and `moz-extension:` / `about:` added to the
-    internal-page filter. Test in Firefox.
+  * Test the Firefox build (`manifest.firefox.json`) in a real Firefox; it
+    is written but has not been run.
+  * Firefox publishing: signing via addons.mozilla.org. New AMO submissions
+    may need a `data_collection_permissions` entry under
+    `browser_specific_settings.gecko` (check current AMO rules; it also
+    raises the minimum Firefox version).
+  * Replace the manual Firefox copy steps with a git branch for Firefox
+    (as export-tabs-urls-phoenix does) if the manual steps get tedious.
+  * Manifest V2 is deliberately not supported (Chromium dropped it;
+    Firefox supports MV3 from 109).
 
 ## Structure
 

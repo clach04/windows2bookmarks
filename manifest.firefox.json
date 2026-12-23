@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Windows2Bookmarks",
+  "version": "2.0.0",
+  "description": "Export open tabs to a bookmarks HTML file with one click. Local only, no network.",
+  "incognito": "not_allowed",
+  "permissions": ["tabs"],
+  "action": {
+    "default_title": "Export open tabs to a bookmarks file",
+    "default_popup": "popup.html"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{5b0e0368-fe1d-41f0-8818-98d62b60294d}",
+      "strict_min_version": "109.0"
+    }
+  }
+}
