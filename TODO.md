@@ -42,3 +42,13 @@ Not planned for the popup rework. Captured so they are not lost.
   * Remember the "Include internal pages" choice between popup opens
     (popup `localStorage` needs no extra permission). Currently it resets
     to off each time.
+
+## Python tools (session files)
+
+  * Per-tab back/forward history saved as a tree in the bookmarks file.
+    Browser extensions cannot read a tab's navigation list (no API; a
+    content script only sees `history.length`), and approximating it from
+    the `history` permission is not per tab and would widen permissions.
+    Chrome's SNSS session files do store each tab's navigation entries, so
+    this belongs in `snss_to_bookmarks.py` / `session_export.py`. Not yet
+    investigated; session files are locked while the browser is running.
