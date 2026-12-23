@@ -150,8 +150,13 @@ All commands are PowerShell. Replace `<...>` placeholders.
 ### 1. Find the profile folder
 
 Chrome keeps each profile in its own folder under
-`"%LOCALAPPDATA%\Google\Chrome\User Data"` (`Default`, `Profile 1`,
-`Profile 2`, ...). List them with their display names:
+`"%LOCALAPPDATA%\Google\Chrome\User Data"` (`Default`, `Profile 1`, `Profile 2`, ...).
+
+  * Windows: `%LOCALAPPDATA%\Google\Chrome\User Data` (which typically expands to `C:\Users\<username>\AppData\Local\Google\Chrome\User Data`)
+  * Linux: `~/.config/google-chrome` (Note: If installed via Snap or Flatpak, check `~/snap/chromium` or `~/.var/app/com.google.Chrome/config/google-chrome` instead.)
+  * macOS: `~/Library/Application Support/Google/Chrome`
+
+List them with their display names:
 
 ```
 $ud = "$env:LOCALAPPDATA\Google\Chrome\User Data"
