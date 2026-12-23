@@ -6,6 +6,7 @@ so it works while the browser is running and its session files are locked.
 
   * No build step, no npm, no dependencies, no network access.
   * Four small files: `manifest.json`, `background.js`, `export.html`, `export.js`.
+  * Companion to session_export.py / snss_to_bookmarks.py (which reads Chrome session files from disk).
 
 ## Permission it asks for
 
@@ -60,3 +61,199 @@ bookmarks upload to the account, so consider a profile without sync.
 
 The downloaded file contains every URL and title that was open. Keep it out
 of shared folders and repositories, and delete it when you are done.
+
+--------
+
+# snss_to_bookmarks
+
+Turn a Chrome or Edge session file into a bookmarks file, one folder per
+browser window and one bookmark per tab. Useful for seeing what is in a huge
+session, saving it, or reopening it a window at a time.
+
+  * Read-only on your browser data. It never writes to the input file.
+  * Standard library only (Python 3). Nothing to install.
+  * Prints counts only. URLs and titles go into the output file, not the console.
+
+The session format is not documented by Chrome. This tool is based on
+inspection of Chrome 159 files and is not an official reader. Treat the output
+as a convenience, not a guarantee.
+
+## Easiest: session_export.py
+
+`session_export.py` does the finding and converting in one step. It reads the
+browser's files directly (read-only) and needs no copy. Run from this folder:
+
+```
+py -3 session_export.py --list-profiles
+py -3 session_export.py --list-files --profile "Profile 2"
+py -3 session_export.py --profile "Profile 2" -o C:\temp\windows.html
+```
+
+  * `--list-profiles` shows each profile folder and its display name under
+    `"%LOCALAPPDATA%\Google\Chrome\User Data"`. `--profile` accepts either.
+  * `--list-files` shows every `Session_` file with its size, time and whether
+    it is `readable` or `LOCKED`.
+  * With no `--file` it uses the newest READABLE file. The file the running
+    browser is writing is locked and is skipped automatically, so you get the
+    previous run's session (what you had open before the last restart).
+  * `--file Session_<id>` picks a specific file. `--backup-dir DIR` also keeps
+    a copy of the chosen file, because Chrome prunes old ones.
+  * `--browser edge` switches to Edge. `--user-data-dir` overrides the folder.
+  * The converter options (`--include-closed`, `--schemes`, `--min-tabs`,
+    `--force`) work here too.
+
+### What about the running browser's current tabs?
+
+The live session file cannot be read while the browser runs. Chrome opens it
+so that no other program may read it, and no read flag overrides that on
+Windows. The ways around it (volume shadow copies, raw disk reads) need admin
+rights and look like malware behavior to endpoint security, so this tool does
+not use them.
+
+To export what is open right now, use the companion web extension `windows2bookmarks`.
+It asks the browser directly for its windows and tabs, so no file is involved.
+The alternative is to quit the browser completely, after which the last live file becomes readable.
+
+## Manual steps
+
+The sections below do the same thing by hand and explain the pieces.
+
+All commands are PowerShell. Replace `<...>` placeholders.
+
+### 1. Find the profile folder
+
+Chrome keeps each profile in its own folder under
+`"%LOCALAPPDATA%\Google\Chrome\User Data"` (`Default`, `Profile 1`,
+`Profile 2`, ...). List them with their display names:
+
+```
+$ud = "$env:LOCALAPPDATA\Google\Chrome\User Data"
+$ls = Get-Content "$ud\Local State" -Raw | ConvertFrom-Json
+$ls.profile.info_cache.PSObject.Properties | ForEach-Object { "{0,-12} {1}" -f $_.Name, $_.Value.name }
+```
+
+Example output (illustrative):
+
+```
+Default      Person 1
+Profile 2    Work
+```
+
+The display name is what you see in Chrome's profile picker. Pick the folder
+that holds the tabs you want.
+
+### 2. List the session files
+
+```powershell
+Get-ChildItem "$ud\Profile 2\Sessions" -File | Sort-Object LastWriteTime | Select-Object Name, Length, LastWriteTime
+```
+
+What you will see:
+
+  * `Session_<id>` files hold the windows and tabs. Bigger means more tabs.
+  * `Tabs_<id>` files are separate tab data. Skip these, the tool wants `Session_` files.
+  * The newest `Session_` file is usually the LIVE session that the running
+    browser is writing right now. The one before it is normally the previous
+    run (what you had open before the last restart).
+  * Chrome prunes old files, so copy one you care about soon.
+
+### 3. Copy the file you want
+
+Chrome locks the live file, so work on a copy. This opens the file with shared
+read access:
+
+```powershell
+$src = "$ud\Profile 2\Sessions\Session_<ID>"
+$dst = "C:\temp\sessions\Session_<ID>"
+New-Item -ItemType Directory -Path (Split-Path $dst) -Force | Out-Null
+$in  = [System.IO.File]::Open($src, 'Open', 'Read', 'ReadWrite,Delete')
+$out = [System.IO.File]::Create($dst)
+$in.CopyTo($out); $out.Close(); $in.Close()
+```
+
+If this fails with "being used by another process", that file is the live one.
+Either copy the previous `Session_` file instead, or quit the browser
+completely (no `chrome.exe` left in Task Manager) and copy afterward. After a
+clean quit the file that was live becomes the last session.
+
+### 4. Convert
+
+```
+py -3 snss_to_bookmarks.py "C:\temp\sessions\Session_<ID>" -o "C:\temp\sessions\windows.html"
+```
+
+Example output (illustrative):
+
+```
+input bytes=2400000 tabs_with_navigation=260 bad_records=0
+written windows=12 tabs=240
+skipped closed=15 scheme=5 small_windows=0 (tabs in them=0)
+output=C:\temp\sessions\windows.html
+```
+
+How to read it:
+
+  * `tabs_with_navigation` is every tab the file knows about, open or closed.
+  * `written` is what ended up in the HTML.
+  * `skipped closed` are tabs the session marks as closed. `scheme` are tabs
+    whose URL is not http, https, file or ftp (for example `chrome://` pages).
+  * `bad_records` should be 0. A few is usually harmless. Many means the file
+    layout differs from what the tool expects.
+
+### 5. Import the result
+
+In Chrome: menu, Bookmarks and lists, Import bookmarks and settings, then
+"Bookmarks HTML file". You get a folder per window under the imported root.
+
+Warning: if sync is on for that profile, importing roughly a thousand
+bookmarks uploads them to your account. Consider importing into a profile
+without sync, or opening the HTML file directly in a browser to click through
+links without importing at all.
+
+## Options
+
+  * `-o FILE` - output path. Default is the input path plus `.bookmarks.html`.
+  * `--include-closed` - also include tabs the session marks as closed.
+  * `--schemes LIST` - comma list of URL schemes to keep. Default
+    `http,https,file,ftp`. Add `chrome,about` to keep internal pages.
+  * `--min-tabs N` - skip windows with fewer than N tabs. Handy to drop
+    one-tab leftovers, for example `--min-tabs 2`.
+  * `--force` - overwrite the output file. Without it an existing file is
+    never overwritten, and the output can never equal the input.
+
+## Edge
+
+Same format, different folder:
+
+| Browser | Session folder                                               |
+|---------|--------------------------------------------------------------|
+| Chrome  | `%LOCALAPPDATA%\Google\Chrome\User Data\<Profile>\Sessions`  |
+| Edge    | `%LOCALAPPDATA%\Microsoft\Edge\User Data\<Profile>\Sessions` |
+
+For Edge set `$ud = "$env:LOCALAPPDATA\Microsoft\Edge\User Data"` and repeat
+the steps above. I have only tested Chrome files.
+
+## Troubleshooting
+
+  * `cannot read ... (locked by Chrome?)` - you pointed at the live file. Copy
+    a file first (step 3) and run on the copy.
+  * `not an SNSS session file` - wrong file. Use a `Session_` file, not
+    `Tabs_`, `History` or anything else.
+  * `written windows=0 tabs=0` - the file may be a tiny live session, a
+    different profile than you meant, or all tabs are marked closed. Try the
+    previous `Session_` file, or add `--include-closed`.
+  * `refusing to overwrite` - add `--force` or choose another `-o`.
+  * Window count looks off - windows are numbered in the order the session
+    lists them. They carry no names in the file.
+
+## Run the tests
+
+From this folder:
+
+```
+py -3 -m unittest test_snss_to_bookmarks -v
+```
+
+The tests build tiny synthetic session files, so they touch no real browsing
+data. A few lines of converter output appear between test lines. That is
+expected.

@@ -1,4 +1,5 @@
 // Builds a Netscape bookmarks HTML file from all open windows and tabs.
+// Same layout as the Python tool snss_to_bookmarks.py: one folder per window.
 (function () {
   'use strict';
 
