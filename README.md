@@ -5,7 +5,7 @@ Netscape bookmarks HTML file, one folder per window. It reads the LIVE browser s
 so it works while the browser is running and its session files are locked.
 
   * No build step, no npm, no dependencies, no network access.
-  * Four small files: `manifest.json`, `background.js`, `export.html`, `export.js`.
+  * Three small files: `manifest.json`, `popup.html`, `popup.js`.
   * Companion to session_export.py / snss_to_bookmarks.py (which reads Chrome session files from disk).
 
 ## Permission it asks for
@@ -16,7 +16,7 @@ so it works while the browser is running and its session files are locked.
   * No host permissions, no storage, no network, no content scripts.
   * `incognito` is `not_allowed`, so incognito windows are not exported.
 
-Read the source before loading it. It is about 150 lines in total.
+Read the source before loading it. It is about 200 lines in total (original version 1 is ~150).
 
 ## Install (unpacked)
 
@@ -29,12 +29,18 @@ For Edge use `edge://extensions` and the same steps.
 
 ## Use
 
- 1. Click the toolbar icon (it may be under the puzzle-piece menu). A new tab opens.
- 2. The page shows the window and tab counts it found.
- 3. Click "Download bookmarks HTML". The file is named `windows-<date>-<time>.html`.
+ 1. Click the toolbar icon (it may be under the puzzle-piece menu). A small popup opens.
+ 2. Click one scope button. The file downloads at once and the popup shows a
+    one-line confirmation (tab count, window count, filename):
+      * "All tabs by window" (first, default) - every window, one folder per window.
+      * "This window" - only the window you are in, tabs directly in the root folder.
+      * "All tabs (flat)" - every tab from every window in one list, no window folders.
+ 3. Files are named `YYYYMMDD-HHMMSS-<browser>-<scope>.html`, for example
+    `20261222-181500-edge-tabs-by-window.html`. The browser name is a best-effort
+    guess (chrome, edge, brave, opera, vivaldi) and falls back to `chrome`.
  4. Optional: tick "Include internal pages" to keep `chrome://`, `about:` and
     extension URLs. They are left out by default because browsers often drop
-    them on import.
+    them on import. The box resets to off each time the popup opens.
 
 Import in Chrome with menu, Bookmarks and lists, Import bookmarks and
 settings, Bookmarks HTML file. If sync is on for that profile the imported
@@ -42,17 +48,18 @@ bookmarks upload to the account, so consider a profile without sync.
 
 ## What ends up in the file
 
-  * Windows are numbered in window-id order: `Window 001 (14 tabs)`.
+  * "All tabs by window": windows are numbered in window-id order: `Window 001 (14 tabs)`.
+  * "This window" and "All tabs (flat)": tabs go directly in the root folder, in
+    window-id then tab-strip order.
   * Minimized windows get a `[minimized]` suffix. Pinned tabs get `[pinned]`.
   * Tabs are in their tab-strip order. Discarded (unloaded) tabs are included
     with their saved title and URL.
-  * The export page's own tab is left out.
   * Tab groups are not recorded (that would need the `tabGroups` permission).
 
 ## Limits
 
   * Not executed or tested in a browser yet by the author. The two pure
-    functions, `buildModel` and `render` in `export.js`, mirror the logic of
+    functions, `buildModel` and `render` in `popup.js`, mirror the logic of
     the Python tool, which has unit tests. Check the first export by eye.
   * With about a thousand tabs the page may take a few seconds to read them.
   * It exports the profile it is installed in, not all profiles.
