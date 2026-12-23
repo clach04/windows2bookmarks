@@ -57,6 +57,10 @@ Keep the `version` in both manifests the same.
  4. Optional: tick "Include internal pages" to keep `chrome://`, `about:` and
     extension URLs. They are left out by default because browsers often drop
     them on import. The box resets to off each time the popup opens.
+ 5. Optional: tick "Markdown (.md) instead of bookmarks HTML" to get a Markdown
+    file (same structure: a title heading, a heading per window for "All tabs
+    by window", then a bullet list of links) with an `.md` extension. It also
+    resets to off each time the popup opens.
 
 Import in Chrome with menu, Bookmarks and lists, Import bookmarks and
 settings, Bookmarks HTML file. If sync is on for that profile the imported

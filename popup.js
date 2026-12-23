@@ -146,8 +146,35 @@
     return out.join('\n');
   }
 
-  function saveFile(name, html) {
-    var blob = new Blob([html], { type: 'text/html' });
+  // Escape characters that would break Markdown link text or headings.
+  function mdText(s) {
+    return String(s).replace(/[\r\n]+/g, ' ').replace(/([\\\[\]`*<>])/g, '\\$1');
+  }
+
+  // Percent-encode characters that would end or break a Markdown link target.
+  function mdUrl(s) {
+    return String(s).replace(/[\r\n]+/g, '').replace(/ /g, '%20').replace(/\(/g, '%28')
+      .replace(/\)/g, '%29').replace(/</g, '%3C').replace(/>/g, '%3E');
+  }
+
+  // Pure: render the model as Markdown. Same structure as the HTML: a title
+  // heading, then one heading per window (by-window) or a plain list.
+  function renderMarkdown(model, rootTitle) {
+    var out = ['# ' + mdText(rootTitle), ''];
+    model.groups.forEach(function (g) {
+      if (g.name !== null) {
+        out.push('## ' + mdText(g.name), '');
+      }
+      g.tabs.forEach(function (t) {
+        out.push('  * [' + mdText((t.pinned ? '[pinned] ' : '') + t.title) + '](' + mdUrl(t.url) + ')');
+      });
+      out.push('');
+    });
+    return out.join('\n');
+  }
+
+  function saveFile(name, text, mime) {
+    var blob = new Blob([text], { type: mime });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = name;
@@ -168,9 +195,15 @@
         return;
       }
       var now = new Date();
-      var filename = stamp(now) + '-' + res[1] + '-' + SCOPES[scope].file + '.html';
-      var html = render(model, SCOPES[scope].root + ' ' + stamp(now), Math.floor(now.getTime() / 1000));
-      saveFile(filename, html);
+      var asMarkdown = document.getElementById('markdown').checked;
+      var rootTitle = SCOPES[scope].root + ' ' + stamp(now);
+      var filename = stamp(now) + '-' + res[1] + '-' + SCOPES[scope].file +
+        (asMarkdown ? '.md' : '.html');
+      if (asMarkdown) {
+        saveFile(filename, renderMarkdown(model, rootTitle), 'text/markdown');
+      } else {
+        saveFile(filename, render(model, rootTitle, Math.floor(now.getTime() / 1000)), 'text/html');
+      }
       setStatus('Downloaded ' + model.tabCount + ' tabs from ' + model.windowCount +
         (model.windowCount === 1 ? ' window' : ' windows') + ' as ' + filename + skippedNote);
     }).catch(function (err) {

@@ -2,12 +2,6 @@
 
 Not planned for the popup rework. Captured so they are not lost.
 
-## Output formats
-
-  * Markdown export (`.md`) as an alternative to Netscape bookmarks HTML.
-    This is a format choice, not a fourth Scope. Filename extension changes,
-    the timestamp-browser-scope naming stays the same.
-
 ## Browsers
 
   * Test the Firefox build (`manifest.firefox.json`) in a real Firefox; it

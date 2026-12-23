@@ -24,6 +24,10 @@ _Avoid_: Current window, active window
 The Scope covering every tab from every window in one list, with no per-window folders.
 _Avoid_: All tabs merged, all tabs no folders
 
+**Format**:
+The kind of file an Export produces: bookmarks HTML (default) or Markdown. Chosen independently of the Scope.
+_Avoid_: Type, output mode
+
 **Popup**:
 The small panel that opens when the toolbar icon is clicked, holding one button per Scope and a confirmation line shown after an Export.
 _Avoid_: Export page, dialog
