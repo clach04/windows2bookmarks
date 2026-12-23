@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Windows2Bookmarks</title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 42rem; padding: 0 1rem; }
+    button { font: inherit; padding: .5rem 1rem; margin-right: .5rem; }
+    #summary { margin: 1rem 0; padding: .75rem 1rem; background: #f2f2f2; border-radius: 6px; }
+    .note { color: #555; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Windows2Bookmarks</h1>
+  <p>Reads every open window and tab from this browser profile and builds a
+     bookmarks file (one folder per window). Nothing leaves your machine.</p>
+  <div id="summary">Reading windows...</div>
+  <p>
+    <label><input type="checkbox" id="internal"> Include internal pages (chrome://, about:, extension pages)</label>
+  </p>
+  <p>
+    <button id="download" disabled>Download bookmarks HTML</button>
+    <button id="refresh">Refresh</button>
+  </p>
+  <p class="note">Import in Chrome: menu, Bookmarks and lists, Import bookmarks
+     and settings, Bookmarks HTML file. If sync is on, imported bookmarks are
+     uploaded to the account. Incognito windows are not visible to this
+     extension. Discarded (unloaded) tabs are included.</p>
+  <script src="export.js"></script>
+</body>
+</html>

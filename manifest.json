@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Windows2Bookmarks",
+  "version": "1.0.0",
+  "description": "Export every open window and tab to a bookmarks HTML file, one folder per window. Local only, no network.",
+  "minimum_chrome_version": "102",
+  "incognito": "not_allowed",
+  "permissions": ["tabs"],
+  "action": {
+    "default_title": "Export windows and tabs to a bookmarks file"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
